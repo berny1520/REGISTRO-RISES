@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Control de Rises XTREME V1</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#07111f">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{--bg:#07111f;--card:#0d1d31;--line:#27476d;--line2:#345a88;--txt:#eef5ff;--mut:#aec0d7;--green:#16c784;--red:#e51f2c;--orange:#ffb020;}
+*{box-sizing:border-box} body{margin:0;background:#050b14;color:var(--txt);font-family:Arial,Helvetica,sans-serif;font-size:16px;padding-bottom:80px} .wrap{max-width:980px;margin:auto;padding:18px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:22px;margin:16px 0;box-shadow:0 12px 35px #0004}.head{display:grid;grid-template-columns:260px 1fr;gap:22px;align-items:center}.logo{height:118px;background:white;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#111;font-weight:900;font-size:28px}.logo small{display:block;font-size:13px}.title{font-size:34px;font-weight:900;margin:0}.sub{color:var(--mut);font-size:21px;line-height:1.35}.btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}.btn{border:0;border-radius:22px;padding:18px 24px;font-weight:900;color:white;background:#132945;border:2px solid var(--line2);font-size:18px;cursor:pointer}.btn.green{background:#13a36d;border-color:#13a36d}.btn.red{background:#d71d28;border-color:#d71d28}.btn.orange{background:#c87900;border-color:#c87900}.btn.small{font-size:14px;padding:11px 14px;border-radius:14px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.field{background:#0a1524;border:2px solid var(--line2);border-radius:22px;padding:18px 22px}.field label{display:block;color:#c2d1e7;font-weight:800;margin-bottom:10px}.field input,.field select,.field textarea{width:100%;background:#07111f;border:2px solid #294d78;border-radius:15px;color:white;padding:15px;font-size:20px;outline:none}.field textarea{min-height:110px}.kpi{font-size:34px;font-weight:900}.mut{color:var(--mut)}.bar{height:18px;background:#081321;border-radius:99px;overflow:hidden;border:1px solid var(--line2)}.bar span{display:block;height:100%;background:var(--green);width:0%}.photoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.photoGrid img{width:100%;height:140px;object-fit:cover;border-radius:14px;border:2px solid var(--line2)}table{width:100%;border-collapse:collapse;margin-top:10px;background:#081321;border-radius:16px;overflow:hidden}th,td{border-bottom:1px solid #244467;padding:12px;text-align:left;font-size:14px}th{color:#c2d1e7;background:#10253d}.hide{display:none!important}.pill{display:inline-block;padding:6px 12px;border-radius:99px;font-weight:900;background:#0c2b20;color:#22d998}.pill.pending{background:#3a2b08;color:#ffc857}.danger{color:#ff8088}.ok{color:#19d895}@media(max-width:760px){.wrap{padding:10px}.head{grid-template-columns:1fr}.grid,.grid3{grid-template-columns:1fr}.title{font-size:28px}.sub{font-size:18px}.btn{width:100%}.photoGrid{grid-template-columns:1fr 1fr}.card{border-radius:22px;padding:16px}}
+@media print{body{background:white;color:black}.card{border:0;box-shadow:none}.noPrint{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="card head">
+  <div class="logo"><div>XTREME<br><small>Mining Ltda.</small></div></div>
+  <div><h1 class="title">Control de Rises V1</h1><div class="sub">Offline + sincronización Google Sheet · Registro fotográfico · PDF estándar</div><div class="sub" id="estadoTop">Estado: SIN DATOS · pendientes 0</div>
+  <div class="btns noPrint"><button class="btn" onclick="configApi()">Configurar API</button><button class="btn green" onclick="syncAll()">Sincronizar</button><button class="btn" onclick="showDash()">Dashboard</button><button class="btn red" onclick="exportPDF()">Imprimir/PDF</button></div></div>
+</section>
+<section class="card" id="formCard"><h2 class="title">Datos principales</h2><p class="mut">El N° correlativo se genera automáticamente al guardar y queda en el PDF.</p>
+<div class="grid3">
+ <div class="field"><label>N° Rise</label><input id="rise" placeholder="Ej: RISE-001"></div>
+ <div class="field"><label>Fecha</label><input id="fecha" type="date"></div>
+ <div class="field"><label>Hora</label><input id="hora" type="time"></div>
+</div>
+<div class="grid3">
+ <div class="field"><label>Turno</label><select id="turno"><option>A</option><option>B</option><option>C</option><option>D</option><option>Noche</option><option>Día</option></select></div>
+ <div class="field"><label>Mina</label><select id="mina"><option>PILAR NORTE</option><option>TT-7</option><option>ESMERALDA</option><option>DIABLO REGIMIENTO</option><option>INTERZANJA</option><option>OTRA</option></select></div>
+ <div class="field"><label>Sector / Nivel</label><input id="sector" placeholder="Ej: Nivel 15 / Calle 3"></div>
+</div>
+<div class="grid">
+ <div class="field"><label>Equipo</label><select id="equipo"><option>CAMIÓN TOLVA VOLSWAGEN VCJR-47</option><option>CAMIÓN TOLVA VOLSWAGEN VRFR-69</option><option>BOOMER S2C</option><option>SIMBA S7D</option><option>BOLTEC M</option><option>OTRO</option></select></div>
+ <div class="field"><label>Operador / Responsable</label><input id="responsable" placeholder="Nombre responsable"></div>
+</div>
+<div class="grid3">
+ <div class="field"><label>Cantidad de rises sacados</label><input id="cantidad" type="number" min="0" step="1" value="0"></div>
+ <div class="field"><label>Metros ejecutados</label><input id="metros" type="number" min="0" step="0.1" value="0"></div>
+ <div class="field"><label>Estado</label><select id="estado"><option>EN PROCESO</option><option>TERMINADO</option><option>CON OBSERVACIÓN</option><option>DETENIDO</option></select></div>
+</div>
+<div class="grid">
+ <div class="field"><label>Tipo de trabajo</label><select id="tipo"><option>EXTRACCIÓN DE RISE</option><option>LIMPIEZA</option><option>RETIRO MATERIAL</option><option>REGULARIZACIÓN</option><option>INSPECCIÓN</option></select></div>
+ <div class="field"><label>Condición / Riesgo</label><select id="riesgo"><option>NORMAL</option><option>CON SEÑAL</option><option>REQUIERE INTERVENCIÓN</option><option>ALTO RIESGO</option></select></div>
+</div>
+<div class="field"><label>Observaciones</label><textarea id="obs" placeholder="Detalle de trabajos, condición encontrada, interferencias, seguridad, etc."></textarea></div>
+<div class="card"><h2>Registro fotográfico</h2><input class="btn" id="foto" type="file" accept="image/*" capture="environment" multiple onchange="addPhotos(event)"><div id="photos" class="photoGrid"></div></div>
+<div class="btns noPrint"><button class="btn green" onclick="saveRecord()">Guardar local</button><button class="btn red" onclick="clearForm()">Limpiar</button></div>
+</section>
+<section class="card" id="syncCard"><h2 class="title">Monitoreo de sincronización</h2><div class="grid3"><div class="field"><label>CONEXIÓN</label><div class="kpi" id="online">—</div></div><div class="field"><label>API</label><div class="kpi" id="apiok">NO</div></div><div class="field"><label>PENDIENTES</label><div class="kpi" id="pend">0</div></div></div><div class="bar"><span id="bar"></span></div><p class="mut" id="stats"></p><div class="btns noPrint"><button class="btn green" onclick="syncAll()">Sincronizar pendientes</button><button class="btn" onclick="testApi()">Probar Google Sheet</button><button class="btn" onclick="configApi()">Cambiar API</button></div></section>
+<section class="card hide" id="dash"><h2 class="title">Dashboard</h2><div class="grid3"><div class="field"><label>Registros</label><div class="kpi" id="kreg">0</div></div><div class="field"><label>Total rises</label><div class="kpi" id="krises">0</div></div><div class="field"><label>Total metros</label><div class="kpi" id="kmetros">0</div></div></div><table><thead><tr><th>N°</th><th>Fecha</th><th>Rise</th><th>Mina</th><th>Equipo</th><th>Cant.</th><th>Estado</th><th>Sync</th><th></th></tr></thead><tbody id="tbody"></tbody></table></section>
+</div>
+<script>
+const KEY='xtreme_control_rises_v1'; const APIKEY='xtreme_rises_api_url'; let photos=[]; let editing=null;
+function nowInit(){let d=new Date(); fecha.value=d.toISOString().slice(0,10); hora.value=d.toTimeString().slice(0,5); updateStatus()} nowInit(); window.addEventListener('online',updateStatus); window.addEventListener('offline',updateStatus);
+function all(){return JSON.parse(localStorage.getItem(KEY)||'[]')} function put(a){localStorage.setItem(KEY,JSON.stringify(a)); updateStatus(); renderDash()}
+function configApi(){let old=localStorage.getItem(APIKEY)||''; let u=prompt('https://script.google.com/macros/s/AKfycbyjo4spsX2qF9MoUXhxR4Br3q94z4xZIacxUigZBYjjX2Z33XJzRli-_FcDszVUCX-yyA/exec',old); if(u!==null){localStorage.setItem(APIKEY,u.trim()); updateStatus();}}
+function updateStatus(){let a=all(), p=a.filter(x=>!x.synced).length; estadoTop.textContent=`Estado: ${navigator.onLine?'CON SEÑAL':'SIN SEÑAL'} · pendientes ${p}`; online.innerHTML=navigator.onLine?'<span class="ok">ONLINE</span>':'<span class="danger">OFFLINE</span>'; apiok.textContent=localStorage.getItem(APIKEY)?'OK':'NO'; pend.textContent=p; stats.textContent=`Locales: ${a.length} · Sincronizados: ${a.filter(x=>x.synced).length} · Pendientes: ${p} · API ${localStorage.getItem(APIKEY)?'configurada':'no configurada'}`; bar.style.width=a.length?`${(a.filter(x=>x.synced).length/a.length)*100}%`:'0%'}
+function val(id){return document.getElementById(id).value.trim()} function nextNum(){return 'XR-'+new Date().getFullYear()+'-'+String(all().length+1).padStart(4,'0')}
+function addPhotos(e){[...e.target.files].slice(0,6).forEach(f=>{let r=new FileReader(); r.onload=ev=>{photos.push(ev.target.result); drawPhotos()}; r.readAsDataURL(f)}); e.target.value=''}
+function drawPhotos(){photosDiv=photos; photos.innerHTML='';}
+function drawPhotos(){document.getElementById('photos').innerHTML=photos.map((p,i)=>`<div><img src="${p}"><button class="btn small red noPrint" onclick="photos.splice(${i},1);drawPhotos()">Quitar</button></div>`).join('')}
+function saveRecord(){let a=all(); let rec={id:editing||nextNum(),created:new Date().toISOString(),synced:false,rise:val('rise'),fecha:val('fecha'),hora:val('hora'),turno:val('turno'),mina:val('mina'),sector:val('sector'),equipo:val('equipo'),responsable:val('responsable'),cantidad:Number(val('cantidad')||0),metros:Number(val('metros')||0),estado:val('estado'),tipo:val('tipo'),riesgo:val('riesgo'),obs:val('obs'),photos}; if(!rec.rise) rec.rise=rec.id; if(editing){let i=a.findIndex(x=>x.id===editing); a[i]=rec; editing=null}else a.push(rec); put(a); alert('Registro guardado localmente. Puede sincronizar cuando tenga internet.'); clearForm();}
+function clearForm(){['rise','sector','responsable','obs'].forEach(i=>document.getElementById(i).value=''); cantidad.value=0; metros.value=0; photos=[]; drawPhotos(); nowInit(); editing=null}
+function showDash(){dash.classList.toggle('hide'); renderDash(); dash.scrollIntoView({behavior:'smooth'})}
+function renderDash(){let a=all(); kreg.textContent=a.length; krises.textContent=a.reduce((s,x)=>s+(+x.cantidad||0),0); kmetros.textContent=a.reduce((s,x)=>s+(+x.metros||0),0).toFixed(1); tbody.innerHTML=a.slice().reverse().map(x=>`<tr><td>${x.id}</td><td>${x.fecha}</td><td>${x.rise}</td><td>${x.mina}</td><td>${x.equipo}</td><td>${x.cantidad}</td><td>${x.estado}</td><td>${x.synced?'<span class="pill">OK</span>':'<span class="pill pending">PEND.</span>'}</td><td><button class="btn small" onclick="editRec('${x.id}')">Editar</button><button class="btn small red" onclick="delRec('${x.id}')">Borrar</button></td></tr>`).join('')}
+function editRec(id){let x=all().find(r=>r.id===id); if(!x)return; editing=id; ['rise','fecha','hora','turno','mina','sector','equipo','responsable','cantidad','metros','estado','tipo','riesgo','obs'].forEach(k=>document.getElementById(k).value=x[k]??''); photos=x.photos||[]; drawPhotos(); formCard.scrollIntoView({behavior:'smooth'});} function delRec(id){if(confirm('¿Borrar registro?'))put(all().filter(x=>x.id!==id))}
+async function syncAll(){let api=localStorage.getItem(APIKEY); if(!api)return alert('Primero configure la API de Google Apps Script.'); if(!navigator.onLine)return alert('Sin internet. Queda guardado local.'); let a=all(); for(let x of a.filter(r=>!r.synced)){try{let res=await fetch(api,{method:'POST',body:JSON.stringify(x)}); if(res.ok)x.synced=true;}catch(e){console.log(e)}} put(a); alert('Sincronización finalizada.');}
+async function testApi(){let api=localStorage.getItem(APIKEY); if(!api)return alert('API no configurada'); try{let r=await fetch(api+'?ping=1'); alert(r.ok?'API OK':'API responde con error')}catch(e){alert('No se pudo conectar con la API')}}
+function currentOrLast(){let a=all(); return a[a.length-1]||null}
+function exportPDF(){let x=currentOrLast(); if(!x)return alert('Guarde un registro primero.'); const {jsPDF}=window.jspdf; let doc=new jsPDF('p','mm','a4'); doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.text('CONTROL DE RISES - XTREME MINING',105,14,{align:'center'}); doc.setFontSize(10); doc.text(`N° CONTROL: ${x.id}`,150,22); doc.text(`FECHA: ${x.fecha}`,150,28); doc.setDrawColor(0); doc.rect(10,10,190,22); doc.setFontSize(9); doc.text('XTREME Mining Ltda.',16,22); doc.autoTable({startY:36,theme:'grid',styles:{fontSize:8,cellPadding:2},head:[['Campo','Detalle','Campo','Detalle']],body:[['Rise',x.rise,'Turno',x.turno],['Mina',x.mina,'Sector/Nivel',x.sector],['Equipo',x.equipo,'Responsable',x.responsable],['Cantidad rises',String(x.cantidad),'Metros',String(x.metros)],['Tipo trabajo',x.tipo,'Estado',x.estado],['Riesgo/condición',x.riesgo,'Hora',x.hora]]}); let y=doc.lastAutoTable.finalY+6; doc.setFont('helvetica','bold'); doc.text('OBSERVACIONES / DETALLE DE TRABAJO',10,y); doc.setFont('helvetica','normal'); doc.rect(10,y+3,190,28); doc.text(doc.splitTextToSize(x.obs||'Sin observaciones.',184),13,y+9); y+=38; doc.setFont('helvetica','bold'); doc.text('REGISTRO FOTOGRÁFICO',10,y); y+=4; (x.photos||[]).slice(0,4).forEach((p,i)=>{let col=i%2, row=Math.floor(i/2); try{doc.addImage(p,'JPEG',10+col*96,y+row*52,90,48)}catch(e){try{doc.addImage(p,'PNG',10+col*96,y+row*52,90,48)}catch(_){}}}); y+=110; doc.rect(18,y,70,25); doc.rect(122,y,70,25); doc.setFont('helvetica','bold'); doc.text('SUPERVISOR / JEFE TURNO',53,y+6,{align:'center'}); doc.text('RESPONSABLE TRABAJO',157,y+6,{align:'center'}); doc.setFont('helvetica','normal'); doc.text('Nombre/Firma:',22,y+17); doc.text('Nombre/Firma:',126,y+17); doc.setFontSize(7); doc.text(location.href,10,290); doc.save(`${x.id}_control_rises.pdf`)}
+renderDash(); updateStatus();
+</script>
+</body></html>
